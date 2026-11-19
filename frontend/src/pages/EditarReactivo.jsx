@@ -615,7 +615,7 @@ export const EditarReactivo = () => {
             {/* Procedimiento de Trasvase */}
             <div>
               <label className="block text-xs font-semibold text-gray-700 mb-2">
-                Procedimiento de Trasvase (JSON editable)
+                Procedimiento de Trasvase
               </label>
               <div className="space-y-2">
                 {formData.proc_trasvase.map((paso, idx) => (
