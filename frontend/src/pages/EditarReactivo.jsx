@@ -498,7 +498,7 @@ export const EditarReactivo = () => {
                   <p className="text-xs font-bold text-gray-800">
                     {formData.url_fds ? formData.url_fds.split('/').pop() : 'FDS no asignada'}
                   </p>
-                  <p className="text-[11px] text-gray-400">PDF registrado en Supabase Storage</p>
+                  <p className="text-[11px] text-gray-400">PDF registrado</p>
                 </div>
               </div>
 

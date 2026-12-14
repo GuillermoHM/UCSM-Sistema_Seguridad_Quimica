@@ -264,13 +264,7 @@ export const FichaTecnica = () => {
       {modalActivo === 'trasvase' && (
         <ModalWrapper title="Procedimiento Seguro de Trasvase y Manipulación" onClose={() => setModalActivo(null)}>
           <div className="space-y-3 text-xs">
-            <div className="p-3 bg-teal-50 border border-teal-200 rounded-xl text-teal-800 flex items-start gap-2.5 mb-3">
-              <Info className="w-4 h-4 shrink-0 text-teal-600 mt-0.5" />
-              <p className="text-[11px] leading-relaxed">
-                Protocolo estandarizado para fraccionamiento de reactivos en campana o área de dosificación.
-              </p>
-            </div>
-            <FormatoJsonb data={trasvase} emptyMessage="No se ha definido un procedimiento específico de trasvase para este reactivo." />
+            <FormatoJsonb data={trasvase} emptyMessage="No se ha definido un procedimiento específico de trasvase para este reactivo. Seguir protocolo estándar: Fraccionamiento de reactivos en campana o área de dosificación." />
           </div>
         </ModalWrapper>
       )}
