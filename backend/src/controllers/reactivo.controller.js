@@ -382,17 +382,17 @@ const actualizarReactivo = async (req, res) => {
     }
 
     if (Array.isArray(datos.epp_ids)) {
-      await supabase.from('epp_reactivo').delete().eq('numero_cas', cas);
+      await supabase.from('epp_reactivo').delete().eq('cas_reactivo', cas);
       if (datos.epp_ids.length > 0) {
-        const filas = datos.epp_ids.map((id) => ({ numero_cas: cas, id_epp: id }));
+        const filas = datos.epp_ids.map((id) => ({ cas_reactivo: cas, id_epp: id }));
         await supabase.from('epp_reactivo').insert(filas);
       }
     }
 
     if (Array.isArray(datos.materiales_ids)) {
-      await supabase.from('material_reactivo').delete().eq('numero_cas', cas);
+      await supabase.from('material_reactivo').delete().eq('cas_reactivo', cas);
       if (datos.materiales_ids.length > 0) {
-        const filas = datos.materiales_ids.map((id) => ({ numero_cas: cas, id_material: id }));
+        const filas = datos.materiales_ids.map((id) => ({ cas_reactivo: cas, id_material: id }));
         await supabase.from('material_reactivo').insert(filas);
       }
     }
