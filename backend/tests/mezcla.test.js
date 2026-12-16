@@ -21,14 +21,14 @@ describe('Tarjeta 11: Certificación del Motor Químico de Mezclas', () => {
     const unSoloReactivo = await request(app)
       .post('/api/mezclas/evaluar')
       .set('Authorization', `Bearer ${tokenPrueba}`)
-      .send({ reactivos: ['26RQ0001'] });
+      .send({ reactivos: ['26RQ0003'] });
 
     expect(unSoloReactivo.statusCode).toBe(400);
 
     const cuatroReactivos = await request(app)
       .post('/api/mezclas/evaluar')
       .set('Authorization', `Bearer ${tokenPrueba}`)
-      .send({ reactivos: ['26RQ0001', '26RQ0026', '26RQ0060', '26RQ0099'] });
+      .send({ reactivos: ['26RQ0003', '26RQ0027', '26RQ0032', '26RQ0060'] });
 
     expect(cuatroReactivos.statusCode).toBe(400);
   });
@@ -38,12 +38,12 @@ describe('Tarjeta 11: Certificación del Motor Químico de Mezclas', () => {
     const resOrdenDirecto = await request(app)
       .post('/api/mezclas/evaluar')
       .set('Authorization', `Bearer ${tokenPrueba}`)
-      .send({ reactivos: ['26RQ0001', '26RQ0060'] });
+      .send({ reactivos: ['26RQ0003', '26RQ0060'] });
 
     const resOrdenInverso = await request(app)
       .post('/api/mezclas/evaluar')
       .set('Authorization', `Bearer ${tokenPrueba}`)
-      .send({ reactivos: ['26RQ0060', '26RQ0001'] });
+      .send({ reactivos: ['26RQ0060', '26RQ0003'] });
 
     expect(resOrdenDirecto.statusCode).toBe(200);
     expect(resOrdenInverso.statusCode).toBe(200);
@@ -61,7 +61,7 @@ describe('Tarjeta 11: Certificación del Motor Químico de Mezclas', () => {
     const res = await request(app)
       .post('/api/mezclas/evaluar')
       .set('Authorization', `Bearer ${tokenPrueba}`)
-      .send({ reactivos: ['26RQ0001', '26RQ0026', '26RQ0060'] });
+      .send({ reactivos: ['26RQ0003', '26RQ0027', '26RQ0240'] });
 
     expect(res.statusCode).toBe(200);
     const data = res.body.data;
@@ -80,7 +80,7 @@ describe('Tarjeta 11: Certificación del Motor Químico de Mezclas', () => {
     const res = await request(app)
       .post('/api/mezclas/evaluar')
       .set('Authorization', `Bearer ${tokenPrueba}`)
-      .send({ reactivos: ['26RQ0001', '26RQ0026'] });
+      .send({ reactivos: ['26RQ0003', '26RQ0027'] });
 
     expect(res.statusCode).toBe(200);
     const par = res.body.data.pares[0];

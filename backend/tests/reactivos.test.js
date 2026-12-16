@@ -18,10 +18,10 @@ describe('Endpoints de Reactivos (Catálogo P-01 / P-02)', () => {
   });
 
   it('GET /api/reactivos/:id - debe resolver por código institucional de 8 caracteres', async () => {
-    const res = await request(app).get('/api/reactivos/26RQ0001');
+    const res = await request(app).get('/api/reactivos/26RQ0003');
     expect(res.statusCode).toBe(200);
     expect(res.body.success).toBe(true);
-    expect(res.body.data.codigo_institucional).toBe('26RQ0001');
+    expect(res.body.data.codigo_institucional).toBe('26RQ0003');
   });
 
   it('GET /api/reactivos/:id - debe retornar 404 si el reactivo no existe', async () => {
