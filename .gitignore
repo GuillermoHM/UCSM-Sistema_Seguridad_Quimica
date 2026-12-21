@@ -34,3 +34,5 @@ coverage/
 */coverage/
 .nyc_output/
 .scannerwork/
+load-test-suite.js
+backend/openapi.json
