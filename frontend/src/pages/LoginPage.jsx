@@ -1,16 +1,24 @@
-import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { Microscope, Eye, EyeOff, ArrowLeft } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useNavigate, Link, useSearchParams } from 'react-router-dom';
+import { Microscope, Eye, EyeOff, ArrowLeft, AlertTriangle } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 
 export const LoginPage = () => {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { login, loading } = useAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [sessionExpired] = useState(() => searchParams.get('expired') === '1');
+
+  useEffect(() => {
+    if (searchParams.get('expired') === '1') {
+      setSearchParams({}, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -20,7 +28,7 @@ export const LoginPage = () => {
     
     // Validación de dominio institucional antes del envío al backend
     if (!cleanEmail.endsWith('@ucsm.edu.pe')) {
-      setErrorMsg('Acceso restringido: Solo se permiten correos institucionales (@ucsm.edu.pe).');
+      setErrorMsg('Acceso restringido: Solo se permiten correos institucionales.');
       return;
     }
 
@@ -48,6 +56,13 @@ export const LoginPage = () => {
             Universidad Católica de Santa María
           </p>
         </div>
+
+        {sessionExpired && (
+          <div className="mb-5 flex items-center gap-2 p-3 text-sm bg-amber-50 border border-amber-200 text-amber-800 rounded-xl">
+            <AlertTriangle className="w-5 h-5 shrink-0" />
+            <span>Tu sesión ha expirado. Por favor, inicia sesión nuevamente.</span>
+          </div>
+        )}
 
         {/* Alerta de Error */}
         {errorMsg && (
