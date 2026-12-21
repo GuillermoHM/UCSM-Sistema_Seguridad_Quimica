@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { QrCode, Search, FlaskConical, Lock } from 'lucide-react';
+import { QrCode, Search, FlaskConical } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { QrScannerModal } from '../components/QrScannerModal';
 

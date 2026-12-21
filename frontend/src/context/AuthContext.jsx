@@ -1,13 +1,43 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AuthContext } from './authContextBase';
 import { loginRequest } from '../services/authService';
 
+const parseJwtExp = (token) => {
+  try {
+    const payloadSegment = token.split('.')[1];
+    if (!payloadSegment) return null;
+
+    const base64Payload = payloadSegment
+      .replace(/-/g, '+')
+      .replace(/_/g, '/')
+      .padEnd(Math.ceil(payloadSegment.length / 4) * 4, '=');
+    const payload = JSON.parse(atob(base64Payload));
+
+    return typeof payload.exp === 'number' && Number.isFinite(payload.exp)
+      ? payload.exp * 1000
+      : null;
+  } catch {
+    return null;
+  }
+};
+
+const getStoredAuth = () => {
+  const token = localStorage.getItem('token_ucsm');
+  const expMs = token ? parseJwtExp(token) : null;
+
+  if (!token || expMs === null || Date.now() >= expMs) {
+    localStorage.removeItem('token_ucsm');
+    localStorage.removeItem('user_ucsm');
+    return { token: null, user: null };
+  }
+
+  const savedUser = localStorage.getItem('user_ucsm');
+  return { token, user: savedUser ? JSON.parse(savedUser) : null };
+};
+
 export const AuthProvider = ({ children }) => {
-  const [token, setToken] = useState(() => localStorage.getItem('token_ucsm') || null);
-  const [user, setUser] = useState(() => {
-    const saved = localStorage.getItem('user_ucsm');
-    return saved ? JSON.parse(saved) : null;
-  });
+  const [auth, setAuth] = useState(getStoredAuth);
+  const { token, user } = auth;
   const [loading, setLoading] = useState(false);
 
   const login = async (email, password) => {
@@ -17,9 +47,7 @@ export const AuthProvider = ({ children }) => {
 
       localStorage.setItem('token_ucsm', data.token);
       localStorage.setItem('user_ucsm', JSON.stringify(data.usuario));
-      
-      setToken(data.token);
-      setUser(data.usuario);
+      setAuth({ token: data.token, user: data.usuario });
       return { success: true };
     } catch (error) {
       return { success: false, message: error.message };
@@ -28,12 +56,25 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const logout = () => {
+  const logout = useCallback(() => {
     localStorage.removeItem('token_ucsm');
     localStorage.removeItem('user_ucsm');
-    setToken(null);
-    setUser(null);
-  };
+    setAuth({ token: null, user: null });
+  }, []);
+
+  useEffect(() => {
+    if (!token) return undefined;
+
+    const expMs = parseJwtExp(token);
+    if (expMs === null) return undefined;
+
+    const timeoutId = window.setTimeout(() => {
+      logout();
+      window.location.assign('/login?expired=1');
+    }, Math.max(0, expMs - Date.now()));
+
+    return () => window.clearTimeout(timeoutId);
+  }, [token, logout]);
 
   return (
     <AuthContext.Provider
