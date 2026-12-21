@@ -1,5 +1,5 @@
 const { Router } = require('express');
-const { login, getProfile } = require('../controllers/auth.controller');
+const { login, getProfile, changePassword } = require('../controllers/auth.controller');
 const { authenticateToken } = require('../middlewares/auth.middleware');
 
 const router = Router();
@@ -9,5 +9,8 @@ router.post('/login', login);
 
 // Endpoint protegido para validar sesión y perfil
 router.get('/me', authenticateToken, getProfile);
+
+// Endpoint protegido para cambiar la contraseña del usuario autenticado
+router.patch('/change-password', authenticateToken, changePassword);
 
 module.exports = router;

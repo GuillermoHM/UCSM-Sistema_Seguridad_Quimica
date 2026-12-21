@@ -89,4 +89,105 @@ const getProfile = async (req, res) => {
   });
 };
 
-module.exports = { login, getProfile };
+const changePassword = async (req, res) => {
+  const { id_usuario } = req.user || {};
+  const { currentPassword, newPassword } = req.body || {};
+
+  if (!id_usuario) {
+    return res.status(401).json({
+      success: false,
+      message: 'No se pudo identificar al usuario autenticado.'
+    });
+  }
+
+  if (
+    typeof currentPassword !== 'string' ||
+    typeof newPassword !== 'string' ||
+    !currentPassword ||
+    !newPassword
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: 'Debe ingresar la contraseña actual y la nueva contraseña.'
+    });
+  }
+
+  const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,64}$/;
+  if (!passwordPattern.test(newPassword) || newPassword.startsWith('TMP_')) {
+    return res.status(400).json({
+      success: false,
+      message: 'La nueva contraseña debe tener entre 8 y 64 caracteres, incluir mayúscula, minúscula y número, y no se puede usar la contaseña por defecto.'
+    });
+  }
+
+  if (currentPassword === newPassword) {
+    return res.status(400).json({
+      success: false,
+      message: 'La nueva contraseña debe ser diferente a la contraseña actual.'
+    });
+  }
+
+  try {
+    const { data: usuario, error: lookupError } = await supabase
+      .from('usuario_laboratorio')
+      .select('password_hash')
+      .eq('id_usuario', id_usuario)
+      .maybeSingle();
+
+    if (lookupError) {
+      return res.status(500).json({
+        success: false,
+        message: 'No se pudo verificar la contraseña actual.'
+      });
+    }
+
+    if (!usuario) {
+      return res.status(401).json({
+        success: false,
+        message: 'No se encontró una cuenta válida para el usuario autenticado.'
+      });
+    }
+
+    const isValidPassword = await bcrypt.compare(currentPassword, usuario.password_hash);
+    if (!isValidPassword) {
+      return res.status(400).json({
+        success: false,
+        message: 'La contraseña actual es incorrecta.'
+      });
+    }
+
+    const passwordHash = await bcrypt.hash(newPassword, 10);
+    const { data: updatedUser, error: updateError } = await supabase
+      .from('usuario_laboratorio')
+      .update({ password_hash: passwordHash })
+      .eq('id_usuario', id_usuario)
+      .select('id_usuario')
+      .maybeSingle();
+
+    if (updateError) {
+      return res.status(500).json({
+        success: false,
+        message: 'No se pudo actualizar la contraseña. Inténtelo nuevamente.'
+      });
+    }
+
+    if (!updatedUser) {
+      return res.status(401).json({
+        success: false,
+        message: 'No se encontró una cuenta válida para el usuario autenticado.'
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'Contraseña actualizada correctamente.'
+    });
+  } catch {
+    return res.status(500).json({
+      success: false,
+      message: 'Ocurrió un error al actualizar la contraseña.'
+    });
+  }
+};
+
+module.exports = { login, getProfile, changePassword };

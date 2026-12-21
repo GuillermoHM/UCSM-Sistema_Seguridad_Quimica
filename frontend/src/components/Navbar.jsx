@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { FlaskConical, Lock, Menu, X, ShieldCheck, LogOut } from 'lucide-react';
+import { FlaskConical, Lock, Menu, X, ShieldCheck, LogOut, KeyRound } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
+import { ChangePasswordModal } from './ChangePasswordModal';
 
 export const Navbar = () => {
   const [menuAbierto, setMenuAbierto] = useState(false);
+  const [changePasswordOpen, setChangePasswordOpen] = useState(false);
   const location = useLocation();
   const { user, isAuthenticated, esGestion, logout } = useAuth();
 
@@ -121,8 +123,19 @@ export const Navbar = () => {
                 </span>
               </div>
               <button
+                type="button"
+                onClick={() => setChangePasswordOpen(true)}
+                title="Cambiar contraseña"
+                aria-label="Cambiar contraseña"
+                className="hidden p-2 text-gray-500 transition-colors hover:bg-gray-100 hover:text-blue-700 md:inline-flex cursor-pointer rounded-lg"
+              >
+                <KeyRound className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
                 onClick={logout}
                 title="Cerrar Sesión"
+                aria-label="Cerrar Sesión"
                 className="p-2 text-gray-500 hover:text-red-600 hover:bg-gray-100 rounded-lg transition-colors cursor-pointer"
               >
                 <LogOut className="w-4 h-4" />
@@ -225,10 +238,26 @@ export const Navbar = () => {
                   Rol: {user?.rol}
                 </span>
               </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setChangePasswordOpen(true);
+                  cerrarMenu();
+                }}
+                className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
+              >
+                <KeyRound className="h-4 w-4" />
+                <span>Cambiar contraseña</span>
+              </button>
             </div>
           )}
         </div>
       )}
+
+      <ChangePasswordModal
+        isOpen={changePasswordOpen}
+        onClose={() => setChangePasswordOpen(false)}
+      />
     </header>
   );
 };
