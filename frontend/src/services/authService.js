@@ -39,3 +39,22 @@ export const fetchProfileRequest = async (token) => {
 
   return data;
 };
+
+export const changePasswordRequest = async (token, currentPassword, newPassword) => {
+  const res = await fetch(`${API_URL}/auth/change-password`, {
+    method: 'PATCH',
+    headers: {
+      'Authorization': `Bearer ${token}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ currentPassword, newPassword })
+  });
+
+  const data = await res.json();
+
+  if (!res.ok) {
+    throw new Error(data.message || 'Error al cambiar la contraseña.');
+  }
+
+  return data;
+};
