@@ -6,7 +6,9 @@ import { Navbar } from './components/Navbar';
 import { ReactivoCard } from './components/ReactivoCard';
 import { QrScannerModal } from './components/QrScannerModal';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import { ChangePasswordModal } from './components/ChangePasswordModal';
 import { AuthProvider } from './context/AuthContext';
+import { useAuth } from './hooks/useAuth';
 
 import { Inicio } from './pages/Inicio';
 import { FichaTecnica } from './pages/FichaTecnica';
@@ -29,6 +31,20 @@ const LISTA_PICTOGRAMAS_SGA = [
   { cod: 'GHS08', label: 'Peligro salud (GHS08)' },
   { cod: 'GHS09', label: 'Medio ambiente (GHS09)' },
 ];
+
+const ForcePasswordChangeGuard = () => {
+  const { isAuthenticated, user, completeForcedPasswordChange } = useAuth();
+
+  if (!isAuthenticated || !user?.mustChangePassword) return null;
+
+  return (
+    <ChangePasswordModal
+      isOpen
+      forced
+      onSuccess={(data) => completeForcedPasswordChange(data.token)}
+    />
+  );
+};
 
 // Vista principal de Catálogo
 const CatalogoPage = () => {
@@ -192,25 +208,28 @@ export const App = () => {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <Routes>
-          {/* Rutas Públicas */}
-          <Route path="/" element={<Inicio />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/reactivos" element={<CatalogoPage />} />
-          <Route path="/reactivos/:codigo" element={<FichaTecnica />} />
+        <>
+          <ForcePasswordChangeGuard />
+          <Routes>
+            {/* Rutas Públicas */}
+            <Route path="/" element={<Inicio />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/reactivos" element={<CatalogoPage />} />
+            <Route path="/reactivos/:codigo" element={<FichaTecnica />} />
 
-          {/* Rutas Autenticadas (ACADEMICO y GESTION) */}
-          <Route element={<ProtectedRoute allowedRoles={['ACADEMICO', 'GESTION']} />}>
-            <Route path="/mezclas" element={<VerificadorMezclas />} />
-          </Route>
+            {/* Rutas Autenticadas (ACADEMICO y GESTION) */}
+            <Route element={<ProtectedRoute allowedRoles={['ACADEMICO', 'GESTION']} />}>
+              <Route path="/mezclas" element={<VerificadorMezclas />} />
+            </Route>
 
-          {/* Rutas Administrativas Exclusivas (GESTION) */}
-          <Route element={<ProtectedRoute allowedRoles={['GESTION']} />}>
-            <Route path="/matriz" element={<MatrizIncompatibilidad />} />
-            <Route path="/reactivos/nuevo" element={<NuevoReactivo />} />
-            <Route path="/reactivos/editar/:identificador" element={<EditarReactivo />} />
-          </Route>
-        </Routes>
+            {/* Rutas Administrativas Exclusivas (GESTION) */}
+            <Route element={<ProtectedRoute allowedRoles={['GESTION']} />}>
+              <Route path="/matriz" element={<MatrizIncompatibilidad />} />
+              <Route path="/reactivos/nuevo" element={<NuevoReactivo />} />
+              <Route path="/reactivos/editar/:identificador" element={<EditarReactivo />} />
+            </Route>
+          </Routes>
+        </>
       </BrowserRouter>
     </AuthProvider>
   );

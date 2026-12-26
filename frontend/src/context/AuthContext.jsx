@@ -44,11 +44,15 @@ export const AuthProvider = ({ children }) => {
     setLoading(true);
     try {
       const data = await loginRequest(email, password);
+      const user = {
+        ...data.usuario,
+        mustChangePassword: data.usuario?.mustChangePassword || false
+      };
 
       localStorage.setItem('token_ucsm', data.token);
-      localStorage.setItem('user_ucsm', JSON.stringify(data.usuario));
-      setAuth({ token: data.token, user: data.usuario });
-      return { success: true };
+      localStorage.setItem('user_ucsm', JSON.stringify(user));
+      setAuth({ token: data.token, user });
+      return { success: true, mustChangePassword: user.mustChangePassword };
     } catch (error) {
       return { success: false, message: error.message };
     } finally {
@@ -61,6 +65,13 @@ export const AuthProvider = ({ children }) => {
     localStorage.removeItem('user_ucsm');
     setAuth({ token: null, user: null });
   }, []);
+
+  const completeForcedPasswordChange = useCallback((newToken) => {
+    const user = { ...auth.user, mustChangePassword: false };
+    localStorage.setItem('token_ucsm', newToken);
+    localStorage.setItem('user_ucsm', JSON.stringify(user));
+    setAuth({ token: newToken, user });
+  }, [auth.user]);
 
   useEffect(() => {
     if (!token) return undefined;
@@ -86,7 +97,8 @@ export const AuthProvider = ({ children }) => {
         esAcademico: user?.rol === 'ACADEMICO',
         loading,
         login,
-        logout
+        logout,
+        completeForcedPasswordChange
       }}
     >
       {children}

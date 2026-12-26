@@ -1,4 +1,5 @@
 const request = require('supertest');
+const jwt = require('jsonwebtoken');
 const app = require('../src/app');
 
 describe('POST /api/auth/login - Autenticación Institucional', () => {
@@ -39,6 +40,8 @@ describe('POST /api/auth/login - Autenticación Institucional', () => {
     expect(res.body.success).toBe(true);
     expect(res.body).toHaveProperty('token');
     expect(res.body.usuario.rol).toBe('GESTION');
+    expect(res.body.usuario.mustChangePassword).toBe(false);
+    expect(jwt.decode(res.body.token).mustChangePassword).toBe(false);
   });
 
 });

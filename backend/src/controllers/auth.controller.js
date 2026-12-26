@@ -47,13 +47,16 @@ const login = async (req, res) => {
       });
     }
 
+    const mustChangePassword = password.startsWith('TMP_');
+
     // 5. Generación del JWT
     const payload = {
       id_usuario: usuario.id_usuario,
       email: usuario.email,
       nombres: usuario.nombres,
       apellidos: usuario.apellidos,
-      rol: usuario.rol
+      rol: usuario.rol,
+      mustChangePassword
     };
 
     const token = jwt.sign(payload, process.env.JWT_SECRET, {
@@ -69,7 +72,8 @@ const login = async (req, res) => {
         nombres: usuario.nombres,
         apellidos: usuario.apellidos,
         email: usuario.email,
-        rol: usuario.rol
+        rol: usuario.rol,
+        mustChangePassword
       }
     });
   } catch (err) {
@@ -178,9 +182,19 @@ const changePassword = async (req, res) => {
       });
     }
 
+    const tokenPayload = { ...req.user, mustChangePassword: false };
+    delete tokenPayload.iat;
+    delete tokenPayload.exp;
+    delete tokenPayload.nbf;
+
+    const token = jwt.sign(tokenPayload, process.env.JWT_SECRET, {
+      expiresIn: process.env.JWT_EXPIRES_IN || '8h'
+    });
+
     return res.status(200).json({
       success: true,
-      message: 'Contraseña actualizada correctamente.'
+      message: 'Contraseña actualizada correctamente.',
+      token
     });
   } catch {
     return res.status(500).json({

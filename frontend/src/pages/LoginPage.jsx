@@ -34,7 +34,7 @@ export const LoginPage = () => {
 
     const res = await login(cleanEmail, password);
     if (res.success) {
-      navigate('/');
+      if (!res.mustChangePassword) navigate('/');
     } else {
       setErrorMsg(res.message || 'Credenciales inválidas.');
     }
