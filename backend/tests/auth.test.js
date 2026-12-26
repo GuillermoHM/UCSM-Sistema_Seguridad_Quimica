@@ -33,7 +33,7 @@ describe('POST /api/auth/login - Autenticación Institucional', () => {
   it('debe autenticar exitosamente y retornar un JWT con 200 OK', async () => {
     const res = await request(app)
       .post('/api/auth/login')
-      .send({ email: 'gestion@ucsm.edu.pe', password: 'ucsm2026' });
+      .send({ email: 'gestion@ucsm.edu.pe', password: 'Ucsm2027' });
 
     expect(res.statusCode).toBe(200);
     expect(res.body.success).toBe(true);
