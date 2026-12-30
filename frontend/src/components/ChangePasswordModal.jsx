@@ -23,7 +23,7 @@ const passwordFields = [
   { name: 'confirmPassword', label: 'Confirmar nueva contraseña', autoComplete: 'new-password' }
 ];
 
-export const ChangePasswordModal = ({ isOpen, onClose, forced = false }) => {
+export const ChangePasswordModal = ({ isOpen, onClose, forced = false, onSuccess }) => {
   const { token } = useAuth();
   const closeTimer = useRef(null);
   const [form, setForm] = useState({
@@ -37,6 +37,24 @@ export const ChangePasswordModal = ({ isOpen, onClose, forced = false }) => {
   const [successMessage, setSuccessMessage] = useState('');
 
   useEffect(() => () => window.clearTimeout(closeTimer.current), []);
+
+  useEffect(() => {
+    if (!isOpen || forced) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        window.clearTimeout(closeTimer.current);
+        setForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+        setVisibleFields({});
+        setErrorMessage('');
+        setSuccessMessage('');
+        onClose();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, forced, onClose]);
 
   if (!isOpen) return null;
 
@@ -97,7 +115,18 @@ export const ChangePasswordModal = ({ isOpen, onClose, forced = false }) => {
     setLoading(true);
     try {
       const response = await changePasswordRequest(token, form.currentPassword, form.newPassword);
+      if (forced && !response.token) {
+        throw new Error('No se recibió el token actualizado. Inténtalo nuevamente.');
+      }
+
       setSuccessMessage(response.message || 'Contraseña actualizada correctamente.');
+
+      if (forced) {
+        closeTimer.current = window.setTimeout(() => onSuccess?.(response), 900);
+        return;
+      }
+
+      onSuccess?.(response);
       closeTimer.current = window.setTimeout(closeModal, 1000);
     } catch (error) {
       setErrorMessage(error.message || 'No se pudo actualizar la contraseña.');
@@ -144,6 +173,12 @@ export const ChangePasswordModal = ({ isOpen, onClose, forced = false }) => {
             </button>
           )}
         </div>
+
+        {forced && (
+          <div className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+            Por seguridad, al ser tu primer ingreso con una contraseña temporal, debes establecer una contraseña personal para continuar.
+          </div>
+        )}
 
         {errorMessage && (
           <div role="alert" className="mb-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
