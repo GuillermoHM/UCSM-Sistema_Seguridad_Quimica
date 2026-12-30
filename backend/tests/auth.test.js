@@ -13,13 +13,22 @@ describe('POST /api/auth/login - Autenticación Institucional', () => {
     expect(res.body.success).toBe(false);
   });
 
-  it('debe rechazar correos no institucionales con 403 Forbidden', async () => {
+  it('debe rechazar un correo con formato inválido con 400 Bad Request', async () => {
+    const res = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'usuario@gmail', password: '123' });
+
+    expect(res.statusCode).toBe(400);
+    expect(res.body.message).toBe('Ingrese un correo electrónico válido.');
+  });
+
+  it('debe aceptar formato de correo externo y devolver credenciales inválidas si no existe', async () => {
     const res = await request(app)
       .post('/api/auth/login')
       .send({ email: 'usuario@gmail.com', password: '123' });
 
-    expect(res.statusCode).toBe(403);
-    expect(res.body.message).toContain('@ucsm.edu.pe');
+    expect(res.statusCode).toBe(401);
+    expect(res.body.message).toBe('Credenciales inválidas.');
   });
 
   it('debe rechazar credenciales incorrectas con 401 Unauthorized', async () => {

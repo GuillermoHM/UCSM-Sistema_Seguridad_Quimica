@@ -58,3 +58,37 @@ export const changePasswordRequest = async (token, currentPassword, newPassword)
 
   return data;
 };
+
+export const forgotPasswordRequest = async (email) => {
+  const res = await fetch(`${API_URL}/auth/forgot-password`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ email })
+  });
+
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data.message || 'No se pudo procesar la solicitud.');
+  }
+
+  return data;
+};
+
+export const resetPasswordRequest = async (token, newPassword) => {
+  const res = await fetch(`${API_URL}/auth/reset-password`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ token, newPassword })
+  });
+
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data.message || 'No se pudo restablecer la contraseña.');
+  }
+
+  return data;
+};

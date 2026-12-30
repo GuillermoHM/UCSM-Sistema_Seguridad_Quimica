@@ -15,6 +15,8 @@ import { FichaTecnica } from './pages/FichaTecnica';
 import { VerificadorMezclas } from './pages/VerificadorMezclas';
 import { MatrizIncompatibilidad } from './pages/MatrizIncompatibilidad';
 import { LoginPage } from './pages/LoginPage';
+import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
+import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { NuevoReactivo } from './pages/NuevoReactivo';
 import { EditarReactivo } from './pages/EditarReactivo';
 
@@ -214,6 +216,8 @@ export const App = () => {
             {/* Rutas Públicas */}
             <Route path="/" element={<Inicio />} />
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route path="/reactivos" element={<CatalogoPage />} />
             <Route path="/reactivos/:codigo" element={<FichaTecnica />} />
 

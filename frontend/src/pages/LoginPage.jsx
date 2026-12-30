@@ -3,6 +3,8 @@ import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { Microscope, Eye, EyeOff, ArrowLeft, AlertTriangle } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 
+const EMAIL_PATTERN = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
+
 export const LoginPage = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -13,9 +15,10 @@ export const LoginPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [sessionExpired] = useState(() => searchParams.get('expired') === '1');
+  const [passwordReset] = useState(() => searchParams.get('reset') === '1');
 
   useEffect(() => {
-    if (searchParams.get('expired') === '1') {
+    if (searchParams.has('expired') || searchParams.has('reset')) {
       setSearchParams({}, { replace: true });
     }
   }, [searchParams, setSearchParams]);
@@ -25,10 +28,8 @@ export const LoginPage = () => {
     setErrorMsg('');
 
     const cleanEmail = email.trim().toLowerCase();
-    
-    // Validación de dominio institucional antes del envío al backend
-    if (!cleanEmail.endsWith('@ucsm.edu.pe')) {
-      setErrorMsg('Acceso restringido: Solo se permiten correos institucionales.');
+    if (!EMAIL_PATTERN.test(cleanEmail)) {
+      setErrorMsg('Ingrese un correo electrónico válido.');
       return;
     }
 
@@ -64,6 +65,12 @@ export const LoginPage = () => {
           </div>
         )}
 
+        {passwordReset && (
+          <div role="status" className="mb-5 rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-800">
+            Tu contraseña se restableció correctamente. Ya puedes iniciar sesión.
+          </div>
+        )}
+
         {/* Alerta de Error */}
         {errorMsg && (
           <div className="mb-5 p-3 text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl">
@@ -75,7 +82,7 @@ export const LoginPage = () => {
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1.5">
-              Correo Institucional
+              Correo Electrónico
             </label>
             <input
               type="email"
@@ -107,6 +114,14 @@ export const LoginPage = () => {
               >
                 {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
               </button>
+            </div>
+            <div className="mt-2 text-right">
+              <Link
+                to="/forgot-password"
+                className="text-sm font-medium text-blue-700 hover:text-blue-800 hover:underline"
+              >
+                ¿Olvidaste tu contraseña?
+              </Link>
             </div>
           </div>
 
